@@ -4,6 +4,8 @@
 
 Prioritize rare-disease candidates with information-content similarity, excluded findings, and leave-one-phenotype-out stability.
 
+![phenorank cover](demo/cover.png)
+
 ![phenorank workbench](demo/dashboard.png)
 
 ## What ships
