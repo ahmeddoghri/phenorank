@@ -1,0 +1,12 @@
+{
+  "name": "phenorank",
+  "tagline": "HPO semantic disease ranking with stability analysis",
+  "headline": "Rank the diagnosis. Then remove one clue.",
+  "summary": "Prioritize rare-disease candidates with information-content similarity, excluded findings, and leave-one-phenotype-out stability.",
+  "accent": "#ffcf70",
+  "topics": "rare-disease,hpo,phenotype,clinical-genomics,semantic-similarity,bioinformatics",
+  "sources": [
+    ["PhenoSS", "https://pmc.ncbi.nlm.nih.gov/articles/PMC13001384/"],
+    ["Exomiser and Genomiser recommendations", "https://link.springer.com/article/10.1186/s13073-025-01546-1"]
+  ]
+}
