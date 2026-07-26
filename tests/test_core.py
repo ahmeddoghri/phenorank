@@ -25,6 +25,16 @@ class PhenoRankTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "observed"):
             analyze(payload)
 
+    def test_disease_without_phenotypes_scores_zero(self):
+        # A candidate disease with no annotated phenotypes must not crash ranking
+        # (previously raised "max() arg is an empty sequence"); it simply scores 0.
+        payload = {**DEMO, "diseases": DEMO["diseases"] + [
+            {"id": "MONDO:006", "label": "No annotations", "phenotypes": []}]}
+        result = analyze(payload)
+        self.assertEqual(result["candidate_diseases"], 6)
+        entry = next(item for item in result["ranking"] if item["id"] == "MONDO:006")
+        self.assertEqual(entry["score"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

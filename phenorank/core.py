@@ -68,9 +68,14 @@ def _rank(observed: list[str], excluded: list[str], diseases: list[dict], ontolo
     ranked = []
     for disease in diseases:
         phenotype_terms = disease["phenotypes"]
-        forward = [max(_resnik(term, candidate, ontology, cache, ic) for candidate in phenotype_terms) for term in observed]
-        reverse = [max(_resnik(term, candidate, ontology, cache, ic) for term in observed) for candidate in phenotype_terms]
-        semantic = ((sum(forward) / len(forward)) + (sum(reverse) / len(reverse))) / (2 * max_ic)
+        if phenotype_terms:
+            forward = [max(_resnik(term, candidate, ontology, cache, ic) for candidate in phenotype_terms) for term in observed]
+            reverse = [max(_resnik(term, candidate, ontology, cache, ic) for term in observed) for candidate in phenotype_terms]
+            semantic = ((sum(forward) / len(forward)) + (sum(reverse) / len(reverse))) / (2 * max_ic)
+        else:
+            # A disease with no annotated phenotypes cannot match semantically;
+            # score it 0 instead of raising on the empty max()/mean.
+            semantic = 0.0
         observed_set = set(observed)
         disease_set = set(phenotype_terms)
         exact_overlap = len(observed_set & disease_set) / len(observed_set | disease_set)
