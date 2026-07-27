@@ -68,12 +68,20 @@ def _rank(observed: list[str], excluded: list[str], diseases: list[dict], ontolo
     ranked = []
     for disease in diseases:
         phenotype_terms = disease["phenotypes"]
-        forward = [max(_resnik(term, candidate, ontology, cache, ic) for candidate in phenotype_terms) for term in observed]
-        reverse = [max(_resnik(term, candidate, ontology, cache, ic) for term in observed) for candidate in phenotype_terms]
-        semantic = ((sum(forward) / len(forward)) + (sum(reverse) / len(reverse))) / (2 * max_ic)
+        if phenotype_terms and observed:
+            forward = [max(_resnik(term, candidate, ontology, cache, ic) for candidate in phenotype_terms) for term in observed]
+            reverse = [max(_resnik(term, candidate, ontology, cache, ic) for term in observed) for candidate in phenotype_terms]
+            semantic = ((sum(forward) / len(forward)) + (sum(reverse) / len(reverse))) / (2 * max_ic)
+        else:
+            # Semantic similarity is undefined without both observed terms and
+            # disease annotations (the latter can be empty for incomplete data,
+            # the former during leave-one-out on a single observed phenotype);
+            # score it 0 instead of raising on the empty max()/mean.
+            semantic = 0.0
         observed_set = set(observed)
         disease_set = set(phenotype_terms)
-        exact_overlap = len(observed_set & disease_set) / len(observed_set | disease_set)
+        union = observed_set | disease_set
+        exact_overlap = len(observed_set & disease_set) / len(union) if union else 0.0
         contradictions = sum(any(term in _ancestors(candidate, ontology, cache) or candidate in _ancestors(term, ontology, cache) for candidate in phenotype_terms) for term in excluded)
         score = max(0.0, 0.65 * semantic + 0.35 * exact_overlap - 0.25 * contradictions)
         ranked.append({"id": disease["id"], "label": disease["label"], "score": round(score, 4), "exact_overlap": round(exact_overlap, 4), "contradictions": contradictions})
