@@ -25,6 +25,15 @@ class PhenoRankTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "observed"):
             analyze(payload)
 
+    def test_single_observed_phenotype_survives_leave_one_out(self):
+        # With exactly one observed term, the leave-one-out loop reranks with an
+        # empty observed list; ranking must score 0 instead of raising
+        # "max() arg is an empty sequence".
+        payload = {**DEMO, "patient": {"observed": ["HP:0001250"], "excluded": []}}
+        result = analyze(payload)
+        self.assertEqual(result["observed_phenotypes"], 1)
+        self.assertEqual(len(result["leave_one_out"]), 1)
+
     def test_disease_without_phenotypes_scores_zero(self):
         # A candidate disease with no annotated phenotypes must not crash ranking
         # (previously raised "max() arg is an empty sequence"); it simply scores 0.
