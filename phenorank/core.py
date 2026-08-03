@@ -82,7 +82,16 @@ def _rank(observed: list[str], excluded: list[str], diseases: list[dict], ontolo
         disease_set = set(phenotype_terms)
         union = observed_set | disease_set
         exact_overlap = len(observed_set & disease_set) / len(union) if union else 0.0
-        contradictions = sum(any(term in _ancestors(candidate, ontology, cache) or candidate in _ancestors(term, ontology, cache) for candidate in phenotype_terms) for term in excluded)
+        # A patient-excluded term T only contradicts a disease's predicted
+        # phenotype P when T is an ancestor-or-self of P (the disease
+        # specifically predicts something within the excluded category).
+        # The reverse -- P is an ancestor-or-self of T -- would flag any
+        # disease that merely predicts a BROADER category as "contradicted"
+        # just because the patient's specific excluded finding happens to
+        # fall somewhere under that umbrella, even though the disease never
+        # claimed that specific finding and could manifest via a different
+        # specific phenotype under the same general term.
+        contradictions = sum(any(term in _ancestors(candidate, ontology, cache) for candidate in phenotype_terms) for term in excluded)
         score = max(0.0, 0.65 * semantic + 0.35 * exact_overlap - 0.25 * contradictions)
         ranked.append({"id": disease["id"], "label": disease["label"], "score": round(score, 4), "exact_overlap": round(exact_overlap, 4), "contradictions": contradictions})
     return sorted(ranked, key=lambda item: (-item["score"], item["id"]))

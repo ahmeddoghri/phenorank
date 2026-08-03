@@ -35,6 +35,36 @@ Three observed HPO terms and one excluded feature rank five candidate diseases. 
 - [PhenoSS phenotype semantic similarity](https://pmc.ncbi.nlm.nih.gov/articles/PMC13001384/)
 - [2025 Exomiser and Genomiser prioritization recommendations](https://link.springer.com/article/10.1186/s13073-025-01546-1)
 
+## Update: fixed a false-positive contradiction eliminating valid candidates
+
+The excluded-phenotype contradiction check flagged a disease if *either*
+the excluded term was an ancestor of the disease's predicted phenotype,
+*or* the disease's predicted phenotype was an ancestor of the excluded
+term. Only the first direction is a genuine contradiction — the disease
+specifically predicts something within the excluded category. The second
+direction wrongly zeroed out any disease that merely predicted a
+*broader* category than the patient's specific excluded finding, even
+though the disease never claimed that specific finding and could
+manifest through a different, unexcluded phenotype under the same
+general term.
+
+Verified directly: a disease annotated only with the broad "abnormality
+of the nervous system" term got `contradictions: 1` and a forced `score:
+0.0` simply because the patient's excluded, more specific "seizure"
+finding happens to fall somewhere under that umbrella — a false
+disqualification of a candidate the disease's own annotation never ruled
+out. For a research-triage ranker, silently eliminating a legitimate
+candidate for this reason undermines the tool's entire purpose.
+
+Fixed by keeping only the correct direction: an excluded term contradicts
+a disease when it is an ancestor-or-self of the disease's predicted
+phenotype (the disease specifically predicts something the patient has
+been ruled out for). The demo's own designed contradiction case (a
+disease specifically predicting a cardiac subtype the patient excludes at
+a more general level) is caught exactly the same way as before.
+`tests/test_contradiction_direction.py` covers both directions; all
+pre-existing tests and the published demo output are unaffected.
+
 ## Scope
 
 This is a transparent research-triage ranker. It is not diagnosis and does not replace variant evidence, inheritance, prevalence, pedigree, or clinical review.
