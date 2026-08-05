@@ -13,7 +13,7 @@ Prioritize rare-disease candidates with information-content similarity, excluded
 - HPO directed-acyclic-graph traversal and information-content calculation
 - Bidirectional best-match semantic similarity with excluded-feature penalties
 - Leave-one-phenotype-out stability audit for the winning candidate
-- CLI, JSON API, responsive browser workbench, Docker, tests, and CI
+- CLI, JSON API, responsive browser workbench, Docker, tests
 
 ## Run it end to end
 
