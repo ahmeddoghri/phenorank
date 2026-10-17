@@ -1,5 +1,7 @@
 # phenorank
 
+[![tests](https://github.com/ahmeddoghri/phenorank/actions/workflows/tests.yml/badge.svg)](https://github.com/ahmeddoghri/phenorank/actions/workflows/tests.yml) [![case study](https://img.shields.io/badge/case%20study-adoghri.com-e0703e)](https://adoghri.com/project-56.html)
+
 **HPO semantic disease ranking with stability analysis.**
 
 Prioritize rare-disease candidates with information-content similarity, excluded findings, and leave-one-phenotype-out stability.
