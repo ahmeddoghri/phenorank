@@ -67,6 +67,31 @@ a more general level) is caught exactly the same way as before.
 `tests/test_contradiction_direction.py` covers both directions; all
 pre-existing tests and the published demo output are unaffected.
 
+## How often does it actually get the right disease?
+
+The demo ranks one patient correctly, which is an anecdote. `python -m
+phenorank.simulate` draws patients from each disease's own annotations and
+adds the noise a real clinic produces: dropped findings, findings recorded
+at a parent term, and unrelated findings.
+
+| patients | top-1 accuracy | chance |
+| --- | ---: | ---: |
+| clean (every phenotype, exact terms) | **1.000** | 0.200 |
+| realistic (25% dropped, 25% imprecise, 1 unrelated) | **0.485** | 0.200 |
+| harsh (40% dropped, 50% imprecise, 2 unrelated) | 0.175 | 0.200 |
+
+Two honest readings. The ranker is well clear of chance on realistic
+patients and collapses to chance under heavy noise, which is a real limit of
+scoring 5 diseases over a 12-term ontology rather than something to tune
+away.
+
+And **`top2_margin` is not a confidence signal.** Phenotypes drawn at
+random, where there is no right answer at all, produce a mean margin of
+0.149, slightly *larger* than the 0.133 real patients average under
+realistic noise. The demo's 0.2554 margin says the top candidate won by that
+much; it does not say the ranking is trustworthy. Read `leave_one_out_top1`
+for stability instead, and read the per-candidate scores.
+
 ## Scope
 
 This is a transparent research-triage ranker. It is not diagnosis and does not replace variant evidence, inheritance, prevalence, pedigree, or clinical review.
